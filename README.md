@@ -5,6 +5,7 @@ Extensión de Chrome para leer el código HTML de cualquier página.
 - **Página:** HTML actual, ordenado y con colores.
 - **Original:** el código tal como lo envía el servidor (como Ctrl+U).
 - **🎯 Elegir elemento:** haz clic en una parte de la web y ve solo su HTML.
+- **Selector:** escribe una class o selector CSS (`div.mi-clase`, `.mi-clase`, `#id`) y saca todos los elementos que coinciden, en HTML o solo texto.
 - Buscador, copiar y descargar.
 
 ## Instalar

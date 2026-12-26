@@ -3,7 +3,7 @@ const codeEl = $('code');
 
 let tab = null;
 let info = null;                       // título, url, estadísticas
-const texts = { dom: null, source: null, el: null };
+const texts = { dom: null, source: null, sel: { msg: 'Escribe una class o selector CSS arriba (ej. div.question-card o .titulo) y pulsa «Sacar».' }, el: null };
 let mode = 'dom';
 let marks = [];
 let markIdx = -1;
@@ -90,11 +90,12 @@ function updateStatus() {
     parts.push(text.split('\n').length.toLocaleString('es') + ' líneas');
     parts.push((new Blob([text]).size / 1024).toFixed(1) + ' KB');
   }
-  if (info && mode !== 'el') {
+  if (info && (mode === 'dom' || mode === 'source')) {
     const s = info.stats;
     parts.push(`${s.elements} elementos · ${s.links} enlaces · ${s.images} imágenes · ${s.scripts} scripts · ${s.styles} CSS · ${s.forms} formularios`);
   }
   if (mode === 'el' && info && info.pickedSel) parts.push(info.pickedSel);
+  if (mode === 'sel' && info && info.selDesc) parts.push(info.selDesc);
   $('status').textContent = parts.join('  ·  ');
 }
 
@@ -213,7 +214,7 @@ $('download').onclick = () => {
   const text = texts[mode];
   if (typeof text !== 'string') return;
   const base = ((info && info.title) || 'pagina').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'pagina';
-  const suffix = { dom: '', source: ' (original)', el: ' (elemento)' }[mode];
+  const suffix = { dom: '', source: ' (original)', sel: ' (selector)', el: ' (elemento)' }[mode];
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/html' }));
   a.download = base + suffix + '.html';
@@ -229,5 +230,48 @@ $('pick').onclick = async () => {
     message('No se pudo activar el selector: ' + e.message);
   }
 };
+
+// ---------- Buscar por class / selector CSS ----------
+async function runSelector() {
+  let sel = $('sel').value.trim();
+  if (!sel || !info) return;
+  const textOnly = $('selText').checked;
+  const query = s => inject({
+    func: (s, textOnly) => {
+      let els;
+      try { els = [...document.querySelectorAll(s)]; }
+      catch (e) { return { error: true }; }
+      return { items: els.map(el => textOnly ? el.innerText.trim() : window.__lhSerialize(el)) };
+    },
+    args: [s, textOnly]
+  });
+  try {
+    await inject({ files: ['serializer.js'] });
+    let r = await query(sel);
+    // Si escribió solo el nombre de la class (sin punto), probar como .class
+    if ((r.error || !r.items.length) && /^[\w-]+$/.test(sel)) {
+      const r2 = await query('.' + sel);
+      if (!r2.error && r2.items.length) { r = r2; sel = '.' + sel; }
+    }
+    if (r.error) {
+      texts.sel = { msg: '«' + sel + '» no es un selector válido. Ejemplos: div.mi-clase  ·  .mi-clase  ·  #id  ·  ul li.card' };
+      info.selDesc = '';
+    } else if (!r.items.length) {
+      texts.sel = { msg: 'No hay ningún elemento que coincida con «' + sel + '».' };
+      info.selDesc = '0 coincidencias';
+    } else {
+      const n = r.items.length;
+      texts.sel = r.items.map((h, i) => (textOnly ? '──── ' + (i + 1) + '/' + n + ' ────' : '<!-- ' + (i + 1) + '/' + n + ' · ' + sel + ' -->') + '\n' + h).join('\n\n');
+      info.selDesc = n + ' coincidencia' + (n === 1 ? '' : 's') + ' de ' + sel + (textOnly ? ' (solo texto)' : '');
+    }
+  } catch (e) {
+    texts.sel = { msg: 'No se pudo buscar: ' + e.message };
+  }
+  setMode('sel');
+}
+
+$('selGo').onclick = runSelector;
+$('sel').addEventListener('keydown', e => { if (e.key === 'Enter') runSelector(); });
+$('selText').onchange = () => { if ($('sel').value.trim()) runSelector(); };
 
 init();

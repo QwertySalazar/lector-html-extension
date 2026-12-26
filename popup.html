@@ -11,6 +11,7 @@
     <nav>
       <button class="tab active" data-mode="dom" title="HTML actual de la página, ordenado">Página</button>
       <button class="tab" data-mode="source" title="Código tal como lo envió el servidor (como Ctrl+U)">Original</button>
+      <button class="tab" data-mode="sel" title="Elementos que coinciden con un selector CSS">Selector</button>
       <button class="tab" data-mode="el" title="Elemento que seleccionaste con el selector">Elemento</button>
     </nav>
   </header>
@@ -24,6 +25,12 @@
     <button id="copy">Copiar</button>
     <button id="download">Descargar</button>
     <button id="pick" class="primary" title="Elige un elemento de la página con el ratón">🎯 Elegir elemento</button>
+  </div>
+
+  <div class="toolbar">
+    <input id="sel" type="text" placeholder="Buscar por class o selector CSS:  div.mi-clase   .mi-clase   #id   li.card p">
+    <label class="wrap"><input id="selText" type="checkbox"> Solo texto</label>
+    <button id="selGo" class="primary">Sacar</button>
   </div>
 
   <pre id="code">Cargando…</pre>
