@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Lector HTML",
+  "version": "1.0.0",
+  "description": "Lee el código HTML de cualquier página: formateado, con colores, buscador y selector de elementos.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "Ver código HTML",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
